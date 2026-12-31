@@ -31,6 +31,8 @@ npm run build
 
 Tests use Vitest with their own settings from `vitest.config.mts`. They need no database.
 
+GitHub runs all four on every pull request and push to `development` and `production`. Code that has already passed is not checked again. The workflow is `.github/workflows/tests.yml`.
+
 ## Configuration
 
 `lib/config.ts` reads the site name and addresses. A missing value stops the app with a clear error. These values are fixed when the site is built, so rebuild after changing them.
