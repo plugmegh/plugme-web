@@ -12,3 +12,6 @@ export const siteConfig = {
   url: required("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL),
   apiUrl: required("NEXT_PUBLIC_API_URL", process.env.NEXT_PUBLIC_API_URL),
 };
+
+/** Address the website's own server uses to reach the backend. Empty in the browser. */
+export const apiInternalUrl = process.env.API_INTERNAL_URL;

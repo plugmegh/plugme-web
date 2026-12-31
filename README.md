@@ -35,13 +35,16 @@ GitHub runs all four on every pull request and push to `development` and `produc
 
 ## Configuration
 
-`lib/config.ts` reads the site name and addresses. A missing value stops the app with a clear error. These values are fixed when the site is built, so rebuild after changing them.
+`lib/config.ts` reads the site name and addresses. A missing `NEXT_PUBLIC_*` value stops the app with a clear error. Those values are fixed when the site is built, so rebuild after changing them.
 
 | Variable | Use | Production value |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_NAME` | Name shown on the site | `PlugMe` |
 | `NEXT_PUBLIC_SITE_URL` | Address of this website | `https://plugmegh.com` |
 | `NEXT_PUBLIC_API_URL` | Address of the backend | A subdomain of `plugmegh.com`, not chosen yet |
+| `API_INTERNAL_URL` | Optional. Address the website's server uses to reach the backend, when it differs from the public one | Not chosen yet |
+
+`API_INTERNAL_URL` is read when the server runs and never reaches the browser. Docker Compose sets it.
 
 ## Versions
 
