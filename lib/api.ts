@@ -121,7 +121,7 @@ async function toApiError(response: Response): Promise<ApiError> {
   if (response.status === 429) {
     return new ApiError(
       "general",
-      "Too many tries. Wait a minute and try again.",
+      "Too many tries. Wait a while and try again.",
     );
   }
 

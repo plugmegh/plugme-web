@@ -9,6 +9,7 @@
   --action: #c2410c;
   --action-hover: #9a3412;
   --on-action: #ffffff;
+  --error: #b91c1c;
 }
 
 @theme inline {
@@ -20,6 +21,7 @@
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-on-action: var(--on-action);
+  --color-error: var(--error);
   --font-sans: var(--font-geist-sans, ui-sans-serif), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono, ui-monospace), monospace;
 }
@@ -41,5 +43,5 @@
 }
 
 @utility btn-action {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-action px-5 font-semibold text-on-action hover:bg-action-hover;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-action px-5 font-semibold text-on-action hover:bg-action-hover disabled:cursor-default disabled:bg-muted;
 }
