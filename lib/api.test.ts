@@ -120,9 +120,10 @@ test("validation errors are kept by field", async () => {
 });
 
 test.each([
+  [401, "signed-out", "Sign in to continue."],
   [404, "not-found", "We could not find that."],
   [422, "general", "Something went wrong. Please try again."],
-  [429, "general", "Too many tries. Wait a while and try again."],
+  [429, "too-many-tries", "Too many tries. Wait a while and try again."],
   [500, "general", "Something went wrong. Please try again."],
 ])("a %i answer hides the server's text", async (status, kind, message) => {
   fetchMock.mockResolvedValueOnce(
