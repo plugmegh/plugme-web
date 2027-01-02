@@ -2,7 +2,14 @@ import { QueryClient, useQuery } from "@tanstack/react-query";
 
 import { api, ApiError } from "./api";
 
-export type Me = { name: string; email: string; email_confirmed: boolean };
+export type Me = {
+  name: string;
+  email: string;
+  email_confirmed: boolean;
+  phone: string | null;
+};
+
+const ME = ["me"];
 
 /**
  * One client shared by the header and the account page, without a provider in
@@ -19,7 +26,7 @@ if (typeof window !== "undefined") {
 /** The signed-in person: undefined while unknown, null when signed out. */
 export function useMe() {
   return useQuery(
-    { queryKey: ["me"], queryFn: fetchMe, retry: false },
+    { queryKey: ME, queryFn: fetchMe, retry: false },
     queryClient,
   );
 }
@@ -30,6 +37,32 @@ async function fetchMe(): Promise<Me | null> {
   } catch (error) {
     if (error instanceof ApiError && error.kind === "signed-out") {
       return null;
+    }
+
+    throw error;
+  }
+}
+
+/**
+ * Saves changes to the signed-in person and shows the result everywhere. A
+ * check that started earlier is dropped, because it may hold the old details.
+ */
+export async function saveMe(changes: {
+  name: string;
+  phone: string;
+}): Promise<Me> {
+  try {
+    const { data } = await api<{ data: Me }>("/api/me", {
+      method: "PATCH",
+      body: changes,
+    });
+    await queryClient.cancelQueries({ queryKey: ME });
+    queryClient.setQueryData(ME, data);
+
+    return data;
+  } catch (error) {
+    if (error instanceof ApiError && error.kind === "signed-out") {
+      queryClient.setQueryData(ME, null);
     }
 
     throw error;

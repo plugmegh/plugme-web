@@ -6,7 +6,14 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/lib/me";
 
-/** The signed-in person's details. Signed-out visitors go to sign-in and back. */
+import { AccountForm } from "./account-form";
+
+/**
+ * The signed-in person's details. Signed-out visitors go to sign-in and back.
+ *
+ * The form starts again when the person changes. Otherwise it would offer one
+ * person's details to another who signed in from a different tab.
+ */
 export function AccountDetails() {
   const { data: me, isError, refetch } = useMe();
   const router = useRouter();
@@ -22,16 +29,13 @@ export function AccountDetails() {
     return (
       <>
         {!me.email_confirmed && <ConfirmEmailNotice />}
-        <dl className="flex flex-col gap-4">
-          <div>
-            <dt className="text-sm text-muted">Name</dt>
-            <dd className="break-words">{me.name}</dd>
-          </div>
+        <dl>
           <div>
             <dt className="text-sm text-muted">Email</dt>
             <dd className="break-words">{me.email}</dd>
           </div>
         </dl>
+        <AccountForm key={me.email} me={me} />
       </>
     );
   }
