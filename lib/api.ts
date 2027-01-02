@@ -2,7 +2,12 @@ import { unstable_rethrow } from "next/navigation";
 
 import { apiInternalUrl, siteConfig } from "./config";
 
-export type ApiErrorKind = "validation" | "not-found" | "general";
+export type ApiErrorKind =
+  | "validation"
+  | "signed-out"
+  | "not-found"
+  | "too-many-tries"
+  | "general";
 
 const GENERAL_MESSAGE = "Something went wrong. Please try again.";
 
@@ -87,6 +92,14 @@ async function send(
   return response.status === 419 ? write(await refreshCsrfToken()) : response;
 }
 
+/**
+ * Whether this browser may have a session. The backend sets this readable
+ * cookie together with the hidden session cookie, so it is a hint and no proof.
+ */
+export function mayHaveSession(): boolean {
+  return csrfToken() !== undefined;
+}
+
 function csrfToken(): string | undefined {
   const value = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1];
 
@@ -114,13 +127,17 @@ async function toApiError(response: Response): Promise<ApiError> {
     }
   }
 
+  if (response.status === 401) {
+    return new ApiError("signed-out", "Sign in to continue.");
+  }
+
   if (response.status === 404) {
     return new ApiError("not-found", "We could not find that.");
   }
 
   if (response.status === 429) {
     return new ApiError(
-      "general",
+      "too-many-tries",
       "Too many tries. Wait a while and try again.",
     );
   }
