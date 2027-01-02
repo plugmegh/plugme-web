@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -15,6 +16,7 @@ const ME = {
   name: "Ama Mensah",
   email: "ama@example.com",
   email_confirmed: true,
+  phone: null,
 };
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -49,7 +51,7 @@ test("a confirmed person sees their name and email, and no notice", async () => 
   render(<AccountDetails />);
 
   expect(screen.getByText("Loading your account...")).toBeDefined();
-  expect(await screen.findByText("Ama Mensah")).toBeDefined();
+  expect(await screen.findByDisplayValue("Ama Mensah")).toBeDefined();
   expect(screen.getByText("ama@example.com")).toBeDefined();
   expect(screen.queryByText("Confirm your email")).toBeNull();
   expect(router.replace).not.toHaveBeenCalled();
@@ -77,7 +79,7 @@ test("without a connection the page offers to try again", async () => {
   answer(200, { data: ME });
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-  expect(await screen.findByText("Ama Mensah")).toBeDefined();
+  expect(await screen.findByDisplayValue("Ama Mensah")).toBeDefined();
   expect(router.replace).not.toHaveBeenCalled();
 });
 
@@ -93,13 +95,50 @@ test.each([
   answer(status, { message: "SQLSTATE secret" });
   fireEvent.click(screen.getByRole("button", { name: "Send again" }));
 
-  expect(await screen.findByText(text)).toBeDefined();
-  expect(screen.getByRole("status").textContent).toBe(text);
+  expect((await screen.findByText(text)).role).toBe("status");
   expect(fetchMock.mock.calls[1][0]).toBe(
     "http://localhost:8000/api/email/verification-notification",
   );
   expect(screen.getByRole("button", { name: "Send again" })).toHaveProperty(
     "disabled",
     false,
+  );
+});
+
+test("a background check keeps what was typed, unless the person changed", async () => {
+  answer(200, { data: ME });
+  render(<AccountDetails />);
+  const typed = { target: { value: "024 123 4567" } };
+  fireEvent.change(await screen.findByLabelText("Phone number"), typed);
+
+  answer(200, { data: { ...ME, email_confirmed: false } });
+  await act(() => queryClient.refetchQueries());
+
+  await screen.findByRole("heading", { name: "Confirm your email" });
+  expect(screen.getByLabelText("Phone number")).toHaveProperty(
+    "value",
+    "024 123 4567",
+  );
+
+  const other = { name: "Kofi Owusu", email: "kofi@example.com" };
+  answer(200, { data: { ...ME, ...other } });
+  await act(() => queryClient.refetchQueries());
+
+  expect(await screen.findByDisplayValue("Kofi Owusu")).toBeDefined();
+  expect(screen.getByLabelText("Phone number")).toHaveProperty("value", "");
+});
+
+test("saving after the session ended leads to sign-in and back", async () => {
+  answer(200, { data: ME });
+  render(<AccountDetails />);
+  await screen.findByDisplayValue("Ama Mensah");
+
+  answer(401);
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  await waitFor(() =>
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith(
+      "/sign-in?next=/account",
+    ),
   );
 });

@@ -5,18 +5,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod/mini";
 
+import { nameSchema } from "@/components/forms/name-schema";
+import { showErrors } from "@/components/forms/show-errors";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/text-field";
-import { api, ApiError } from "@/lib/api";
+import { api, type ApiError } from "@/lib/api";
 
 const schema = z.object({
-  name: z
-    .string()
-    .check(
-      z.trim(),
-      z.minLength(1, "Enter your name"),
-      z.maxLength(255, "Use 255 characters or fewer"),
-    ),
+  name: nameSchema,
   email: z.string().check(z.trim(), z.email("Enter a valid email address")),
   password: z
     .string()
@@ -54,24 +50,8 @@ export function SignUpForm() {
       await api("/api/register", { method: "POST", body: input });
       setSentTo(input.email);
     } catch (error) {
-      showErrors(error as ApiError);
+      showErrors(error as ApiError, FIELDS, setError);
     }
-  }
-
-  function showErrors({ fields, message }: ApiError) {
-    const refused = FIELDS.filter((field) => fields[field]);
-
-    if (refused.length === 0) {
-      setError("root", { message });
-    }
-
-    refused.forEach((field, index) =>
-      setError(
-        field,
-        { message: fields[field][0] },
-        { shouldFocus: index === 0 },
-      ),
-    );
   }
 
   if (sentTo) {
